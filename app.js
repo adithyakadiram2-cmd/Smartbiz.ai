@@ -1,0 +1,10 @@
+document.addEventListener('DOMContentLoaded',()=>{
+ const search=document.getElementById('tableSearch'); if(search){search.addEventListener('input',()=>{const q=search.value.toLowerCase();document.querySelectorAll('#productsTable tbody tr[data-search]').forEach(r=>r.style.display=r.dataset.search.includes(q)?'':'none')})}
+ const product=document.getElementById('saleProduct'),qty=document.getElementById('saleQty'),total=document.getElementById('saleTotal');
+ function calc(){if(!product||!qty||!total)return;const opt=product.selectedOptions[0];const price=Number(opt?.dataset.price||0),stock=Number(opt?.dataset.stock||0),n=Number(qty.value||0);total.textContent=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(price*n);qty.max=stock||''} if(product){product.addEventListener('change',calc);qty.addEventListener('input',calc);calc()}
+ const form=document.getElementById('chatForm');if(form){const box=document.getElementById('chatBox'),input=document.getElementById('chatMessage');
+  function add(text,who){const row=document.createElement('div');row.className='chat-message '+who;const icon=document.createElement('span');icon.textContent=who==='bot'?'✧':'You';const p=document.createElement('p');p.textContent=text;row.append(icon,p);box.append(row);box.scrollTop=box.scrollHeight}
+  async function send(text){if(!text.trim())return;add(text,'user');input.value='';try{const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});const d=await r.json();add(d.reply||'Sorry, I could not process that.','bot')}catch(e){add('Connection issue. Please try again.','bot')}}
+  form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.prompt)));
+ }
+});
